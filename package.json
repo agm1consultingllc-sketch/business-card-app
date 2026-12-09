@@ -1,0 +1,1 @@
+{"dependencies":{"express":"^4.19.2","multer":"^1.4.5-lts.1"},"description":"Business Card Storage — scan, save, search, share and export business cards. Green and gold.","engines":{"node":">=18"},"main":"server.js","name":"business-card-app","private":true,"scripts":{"start":"node --dns-result-order=ipv4first server.js"},"type":"commonjs","version":"1.0.0"}
