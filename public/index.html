@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Business Card Storage</title>
+<meta name="theme-color" content="#0e2b1f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green:#0e2b1f; --green-2:#143d2b; --green-soft:#e7efe9;
+  --gold:#c9a227; --gold-bright:#e3c565; --gold-deep:#9a7b14;
+  --paper:#f7f4ec; --card:#fffdf7; --ink:#1d241f; --muted:#6b7280;
+  --line:#e5ddc8; --danger:#b3261e; --radius:16px;
+  --shadow:0 2px 6px rgba(14,43,31,.10),0 10px 28px rgba(14,43,31,.10);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--paper);color:var(--ink);
+  background-image:radial-gradient(rgba(14,43,31,.07) 1px,transparent 1px);background-size:22px 22px}
+header{background:linear-gradient(160deg,var(--green),var(--green-2));color:#fff;padding:22px 18px 18px}
+header .wrap{max-width:920px;margin:0 auto}
+header h1{font-family:"Playfair Display",Georgia,serif;font-size:30px;margin:0;letter-spacing:.2px}
+header h1 span{color:var(--gold-bright)}
+header p{margin:6px 0 0;color:#cfe0d4;font-size:14px}
+.counts{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap}
+.counts b{background:rgba(255,255,255,.12);border:1px solid rgba(227,197,101,.45);color:#f3e6b0;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600}
+main{max-width:920px;margin:0 auto;padding:16px 14px 120px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.toolbar input[type=search]{flex:1;min-width:180px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font-size:16px;background:#fff}
+select{padding:12px 10px;border:1px solid var(--line);border-radius:12px;font-size:15px;background:#fff}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chip{border:1px solid var(--gold-deep);background:#fff;color:var(--gold-deep);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer}
+.chip.on{background:var(--gold);color:#fff;border-color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:0;overflow:hidden;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.card::before{content:"";display:block;height:5px;background:linear-gradient(90deg,var(--gold-deep),var(--gold-bright),var(--gold-deep))}
+.card .body{padding:14px 16px 16px}
+.card .mono{width:46px;height:46px;border-radius:50%;border:2px solid var(--gold);color:var(--gold-deep);display:flex;align-items:center;justify-content:center;font-family:"Playfair Display",serif;font-weight:700;font-size:19px;margin-bottom:10px;background:#fbf7ea}
+.card h3{font-family:"Playfair Display",Georgia,serif;font-size:21px;margin:0 0 2px}
+.card .co{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-deep);font-weight:700}
+.card .sub{color:var(--muted);font-size:14px;margin-top:6px}
+.card .tags{margin-top:10px;display:flex;gap:6px;flex-wrap:wrap}
+.tag{background:var(--green-soft);color:var(--green-2);border-radius:999px;padding:3px 9px;font-size:12px;font-weight:600}
+.card .fav{float:right;color:var(--gold);font-size:20px}
+.empty{background:#fff;border:1px dashed var(--gold-deep);border-radius:var(--radius);padding:38px 20px;text-align:center;color:var(--muted)}
+.empty b{display:block;font-family:"Playfair Display",serif;font-size:22px;color:var(--green);margin-bottom:8px}
+.btn{display:inline-block;border:0;border-radius:12px;padding:12px 18px;font-size:16px;font-weight:700;cursor:pointer}
+.btn-gold{background:linear-gradient(180deg,var(--gold-bright),var(--gold));color:#241d02}
+.btn-green{background:var(--green);color:#fff}
+.btn-ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.btn-danger{background:#fff;border:1px solid var(--danger);color:var(--danger)}
+.fab{position:fixed;left:0;right:0;bottom:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(247,244,236,0),var(--paper) 35%);display:flex;gap:8px;justify-content:center}
+.fab .btn{flex:1;max-width:300px;box-shadow:var(--shadow)}
+/* modal / detail */
+.overlay{position:fixed;inset:0;background:rgba(10,25,18,.55);display:none;align-items:flex-end;justify-content:center;z-index:50}
+.overlay.open{display:flex}
+.sheet{background:var(--paper);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
+.sheet h2{font-family:"Playfair Display",serif;margin:0 0 4px;font-size:26px}
+.sheet .co{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-deep);font-weight:700}
+.paper-card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:16px;margin:14px 0}
+.paper-card::before{content:"";display:block;height:4px;background:linear-gradient(90deg,var(--gold-deep),var(--gold-bright),var(--gold-deep));margin:-16px -16px 14px;border-radius:14px 14px 0 0}
+.paper-card img{width:100%;border-radius:10px;border:1px solid var(--line);margin-top:8px}
+.kv{font-size:15px;line-height:1.7}
+.kv a{color:var(--green-2);font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.row .btn{flex:1;min-width:120px;text-align:center;text-decoration:none}
+label{display:block;font-size:13px;font-weight:700;color:var(--green-2);margin:12px 0 4px}
+input[type=text],input[type=tel],input[type=email],input[type=url],input[type=date],textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font-size:16px;background:#fff;font-family:inherit}
+textarea{min-height:70px;resize:vertical}
+.hint{font-size:13px;color:var(--muted);margin-top:6px}
+.scanbox{border:2px dashed var(--gold-deep);border-radius:12px;padding:16px;text-align:center;background:#fff}
+.scanbox img{max-width:100%;border-radius:8px;margin-top:10px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--green);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;font-weight:600;display:none;z-index:99}
+@media(min-width:640px){.overlay{align-items:center;padding:20px}.sheet{border-radius:20px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Business Card <span>Storage</span></h1>
+  <p>Scan a card, save it, find it in seconds.</p>
+  <div class="counts"><b id="countAll">0 cards</b><b id="countFav">0 favorites</b><b id="countTags">0 tags</b></div>
+</div></header>
+<main>
+  <div class="toolbar">
+    <input type="search" id="q" placeholder="Search name, company, phone, email…" aria-label="Search cards">
+    <select id="sort" aria-label="Sort"><option value="newest">Newest first</option><option value="az">A – Z</option></select>
+    <select id="favFilter" aria-label="Favorites"><option value="">All cards</option><option value="1">Favorites only</option></select>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" style="display:none">
+    <b>No cards yet</b>
+    Your first card is one tap away.<br><br>
+    <button class="btn btn-gold" onclick="openScan()">Scan your first card</button>
+  </div>
+</main>
+<div class="fab">
+  <button class="btn btn-gold" onclick="openScan()">📇 Scan a card</button>
+  <button class="btn btn-green" onclick="openForm()">✎ Add by typing</button>
+</div>
+
+<div class="overlay" id="overlay"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+let cards=[], activeTag='', editingId=null, scanFront='', scanBack='', scanStep='front';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const initials=n=>(n||'?').split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2600)}
+async function api(path,opts){const r=await fetch(path,opts);if(!r.ok)throw new Error(await r.text());return r.json()}
+async function load(){
+  try{
+    const params=new URLSearchParams({q:$('q').value,sort:$('sort').value,favorite:$('favFilter').value});
+    if(activeTag)params.set('tag',activeTag);
+    cards=await api('/api/cards?'+params);
+  }catch(e){ cards=JSON.parse(localStorage.getItem('bc-cards')||'[]'); }
+  render();
+}
+function render(){
+  const all=JSON.parse(localStorage.getItem('bc-cards')||'[]');
+  $('countAll').textContent=cards.length+' card'+(cards.length===1?'':'s');
+  $('countFav').textContent=cards.filter(c=>c.favorite).length+' favorites';
+  const tags=[...new Set(cards.flatMap(c=>c.tags||[]))];
+  $('countTags').textContent=tags.length+' tags';
+  $('chips').innerHTML=tags.map(t=>`<button class="chip${activeTag===t?' on':''}" onclick="toggleTag('${esc(t)}')">${esc(t)}</button>`).join('');
+  $('empty').style.display=cards.length?'none':'block';
+  $('grid').innerHTML=cards.map(c=>`
+    <button class="card" onclick="openDetail('${c.id}')">
+      <div class="body">
+        ${c.favorite?'<span class="fav">★</span>':''}
+        <div class="mono">${esc(initials(c.name||c.company))}</div>
+        <h3>${esc(c.name||'(no name)')}</h3>
+        ${c.company?`<div class="co">${esc(c.company)}</div>`:''}
+        <div class="sub">${esc(c.title||'')}${c.title&&c.phone?' · ':''}${esc(c.phone||'')}</div>
+        <div class="tags">${(c.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
+      </div>
+    </button>`).join('');
+}
+function toggleTag(t){activeTag=activeTag===t?'':t;load()}
+function openOverlay(html){$('sheet').innerHTML=html;$('overlay').classList.add('open')}
+function closeOverlay(){$('overlay').classList.remove('open')}
+$('overlay').addEventListener('click',e=>{if(e.target.id==='overlay')closeOverlay()});
+function mapsLink(a){return 'https://maps.google.com/?q='+encodeURIComponent(a)}
+function shareText(c){return [c.name,c.title,c.company,c.phone,c.email,c.website,c.address].filter(Boolean).join('\n')}
+
+function openDetail(id){
+  const c=cards.find(x=>x.id===id); if(!c)return;
+  openOverlay(`
+    <h2>${esc(c.name||'(no name)')}</h2>
+    ${c.company?`<div class="co">${esc(c.company)}</div>`:''}
+    <div class="paper-card">
+      <div class="kv">
+        ${c.title?`<div>${esc(c.title)}</div>`:''}
+        ${c.phone?`<div>📞 <a href="tel:${encodeURIComponent(c.phone)}">${esc(c.phone)}</a></div>`:''}
+        ${c.email?`<div>✉️ <a href="mailto:${esc(c.email)}">${esc(c.email)}</a></div>`:''}
+        ${c.website?`<div>🌐 <a href="${esc(/^https?:\/\//.test(c.website)?c.website:'https://'+c.website)}" target="_blank" rel="noopener">${esc(c.website)}</a></div>`:''}
+        ${c.address?`<div>📍 <a href="${mapsLink(c.address)}" target="_blank" rel="noopener">${esc(c.address)}</a></div>`:''}
+        ${c.metWhere?`<div>Met: ${esc(c.metWhere)}${c.metWhen?' · '+esc(c.metWhen):''}</div>`:''}
+        ${c.notes?`<div>Notes: ${esc(c.notes)}</div>`:''}
+        ${(c.tags||[]).length?`<div class="tags" style="margin-top:8px">${c.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>`:''}
+      </div>
+      ${c.photoFront?`<img src="${esc(c.photoFront)}" alt="Card front">`:''}
+      ${c.photoBack?`<img src="${esc(c.photoBack)}" alt="Card back">`:''}
+    </div>
+    <div class="row">
+      <button class="btn btn-gold" onclick="shareCard('${c.id}')">Share</button>
+      <a class="btn btn-green" href="/api/cards/${c.id}/vcf">↓ .vcf</a>
+    </div>
+    <div class="row">
+      <button class="btn btn-ghost" onclick="toggleFav('${c.id}')">${c.favorite?'★ Unfavorite':'☆ Favorite'}</button>
+      <button class="btn btn-ghost" onclick="openForm('${c.id}')">Edit</button>
+      <button class="btn btn-danger" onclick="delCard('${c.id}')">Delete</button>
+    </div>
+    <div class="row"><button class="btn btn-ghost" onclick="closeOverlay()">Close</button></div>`);
+}
+async function shareCard(id){
+  const c=cards.find(x=>x.id===id); if(!c)return;
+  const text=shareText(c);
+  if(navigator.share){try{await navigator.share({title:c.name||'Business card',text});return}catch(e){}}
+  try{await navigator.clipboard.writeText(text);toast('Card copied — paste it anywhere')}catch(e){toast('Copy not available on this browser')}
+}
+async function toggleFav(id){
+  const c=cards.find(x=>x.id===id); if(!c)return;
+  const u=await api('/api/cards/'+id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({favorite:!c.favorite})});
+  syncLocal(u); closeOverlay(); load();
+}
+async function delCard(id){
+  if(!confirm('Delete this card?'))return;
+  await api('/api/cards/'+id,{method:'DELETE'});
+  removeLocal(id); closeOverlay(); load(); toast('Card deleted');
+}
+function syncLocal(card){
+  const all=JSON.parse(localStorage.getItem('bc-cards')||'[]');
+  const i=all.findIndex(x=>x.id===card.id);
+  if(i>=0)all[i]=card; else all.push(card);
+  localStorage.setItem('bc-cards',JSON.stringify(all));
+}
+function removeLocal(id){
+  localStorage.setItem('bc-cards',JSON.stringify(JSON.parse(localStorage.getItem('bc-cards')||'[]').filter(x=>x.id!==id)));
+}
+
+/* ---------- add / edit form ---------- */
+function field(id,label,val,type){
+  return `<label>${label}</label><input type="${type||'text'}" id="${id}" value="${esc(val||'')}">`;
+}
+function openForm(id){
+  const c=id?cards.find(x=>x.id===id):null; editingId=id||null;
+  openOverlay(`
+    <h2>${c?'Edit card':'Add a card'}</h2>
+    <p class="hint">Type it in — or scan a photo instead and let the app read it.</p>
+    ${field('f-name','Name',c&&c.name)}
+    ${field('f-title','Title / job',c&&c.title)}
+    ${field('f-company','Company',c&&c.company)}
+    ${field('f-phone','Phone',c&&c.phone,'tel')}
+    ${field('f-email','Email',c&&c.email,'email')}
+    ${field('f-website','Website',c&&c.website,'url')}
+    ${field('f-address','Address',c&&c.address)}
+    ${field('f-tags','Tags (comma separated)',c&&(c.tags||[]).join(', '))}
+    ${field('f-metWhere','Where did you meet?',c&&c.metWhere)}
+    <label>When did you meet?</label><input type="date" id="f-metWhen" value="${esc(c&&c.metWhen||'')}">
+    <label>Notes</label><textarea id="f-notes">${esc(c&&c.notes||'')}</textarea>
+    <div class="row" style="margin-top:16px">
+      <button class="btn btn-gold" onclick="saveForm()">Save card</button>
+      <button class="btn btn-ghost" onclick="closeOverlay()">Cancel</button>
+    </div>`);
+}
+async function saveForm(){
+  const body={
+    name:$('f-name').value,title:$('f-title').value,company:$('f-company').value,
+    phone:$('f-phone').value,email:$('f-email').value,website:$('f-website').value,
+    address:$('f-address').value,tags:$('f-tags').value,metWhere:$('f-metWhere').value,
+    metWhen:$('f-metWhen').value,notes:$('f-notes').value};
+  if(!body.name&&!body.company){toast('Add a name or a company first');return}
+  let saved;
+  if(editingId){saved=await api('/api/cards/'+editingId,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})}
+  else{saved=await api('/api/cards',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})}
+  syncLocal(saved); closeOverlay(); load(); toast('Card saved');
+}
+
+/* ---------- scan ---------- */
+function openScan(){
+  scanFront=''; scanBack=''; scanStep='front';
+  openOverlay(`
+    <h2>Scan a card</h2>
+    <p class="hint">Snap the front — then the back if you want. The app reads the details for you to check before anything is saved.</p>
+    <div class="scanbox">
+      <div id="scanLabel">📷 Front of card</div>
+      <input type="file" id="scanFile" accept="image/*" capture="environment" style="margin-top:10px">
+      <div id="scanPreview"></div>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn btn-gold" id="scanBtn" onclick="doScan()" disabled>Read this photo</button>
+      <button class="btn btn-ghost" onclick="closeOverlay()">Cancel</button>
+    </div>
+    <div id="scanFields"></div>`);
+  $('scanFile').addEventListener('change',e=>{
+    const f=e.target.files[0]; if(!f)return;
+    const url=URL.createObjectURL(f);
+    $('scanPreview').innerHTML=`<img src="${url}">`;
+    $('scanBtn').disabled=false;
+    $('scanBtn').dataset.file='1';
+  });
+}
+async function doScan(){
+  const file=$('scanFile').files[0]; if(!file)return;
+  const btn=$('scanBtn'); btn.disabled=true; btn.textContent='Reading…';
+  const fd=new FormData(); fd.append('photo',file);
+  try{
+    const r=await fetch('/api/scan',{method:'POST',body:fd});
+    const j=await r.json();
+    if(scanStep==='front'){scanFront=j.url; scanStep='back';
+      $('scanLabel').textContent='📷 Back of card (optional)';
+      $('scanPreview').innerHTML=''; $('scanFile').value='';
+      btn.textContent='Read the back'; btn.disabled=true;
+      showScanFields(j);
+      toast('Front saved — snap the back, or fill in below and save');
+    }else{scanBack=j.url; showScanFields(j); btn.textContent='Done'; btn.disabled=true; toast('Back saved')}
+  }catch(e){toast('Could not read that photo — type the details in instead');btn.disabled=false;btn.textContent='Read this photo'}
+  function showScanFields(j){
+    const f=j.fields||{};
+    if(!j.aiAvailable&&!$('scanFields').innerHTML){
+      $('scanFields').innerHTML=`<p class="hint">No AI key on the server, so type the details in — the photo is saved with the card.</p>`;
+    }
+    if(!$('scanFields').querySelector('#s-name')){
+      $('scanFields').innerHTML+=`
+        ${field('s-name','Name',f.name)}${field('s-title','Title / job',f.title)}
+        ${field('s-company','Company',f.company)}${field('s-phone','Phone',f.phone,'tel')}
+        ${field('s-email','Email',f.email,'email')}${field('s-website','Website',f.website,'url')}
+        ${field('s-address','Address',f.address)}${field('s-tags','Tags (comma separated)','')}
+        <div class="row" style="margin-top:16px"><button class="btn btn-gold" onclick="saveScan()">Save card</button></div>`;
+    } else if(j.fields){
+      for(const k of ['name','title','company','phone','email','website','address']){const el=$('s-'+k);if(el&&f[k])el.value=f[k]}
+    }
+  }
+}
+async function saveScan(){
+  const body={name:$('s-name').value,title:$('s-title').value,company:$('s-company').value,
+    phone:$('s-phone').value,email:$('s-email').value,website:$('s-website').value,
+    address:$('s-address').value,tags:$('s-tags').value,photoFront:scanFront,photoBack:scanBack};
+  if(!body.name&&!body.company){toast('Add a name or a company first');return}
+  const saved=await api('/api/cards',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  syncLocal(saved); closeOverlay(); load(); toast('Card saved');
+}
+
+/* ---------- export ---------- */
+async function exportAll(kind){
+  window.location='/api/export/'+kind;
+}
+$('q').addEventListener('input',()=>load());
+$('sort').addEventListener('change',()=>load());
+$('favFilter').addEventListener('change',()=>load());
+/* restore local backup to the server if the server came up empty */
+(async()=>{
+  await load();
+  try{
+    const local=JSON.parse(localStorage.getItem('bc-cards')||'[]');
+    if(cards.length===0&&local.length>0){
+      await api('/api/cards/restore',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cards:local})});
+      await load();
+    }
+  }catch(e){}
+})();
+/* export buttons live in the header counts row on wide screens */
+const exp=document.createElement('div');exp.className='row';exp.style.marginTop='14px';
+exp.innerHTML=`<button class="btn btn-ghost" onclick="exportAll('vcf')">Export all (.vcf)</button><button class="btn btn-ghost" onclick="exportAll('csv')">Export all (.csv)</button>`;
+document.querySelector('main').appendChild(exp);
+</script>
+</body>
+</html>
